@@ -1,0 +1,108 @@
+<div class="contenedor">
+  <div class="tarjeta-formulario">
+    <h2>Registro de Mascota</h2>
+    <p class="subtitulo">Complete los datos para inscribir a su mascota</p>
+
+    <form [formGroup]="mascotaForm" (ngSubmit)="registrarMascota()">
+
+      <!-- Nombre de la mascota -->
+      <div class="campo-grupo">
+        <label for="nombreMascota">Nombre de la mascota *</label>
+        <input
+          id="nombreMascota"
+          type="text"
+          formControlName="nombreMascota"
+          placeholder="Ej. Max"
+          [class.input-error]="campoEsInvalido('nombreMascota')">
+
+        <small class="mensaje-error" *ngIf="campoEsInvalido('nombreMascota')">
+          El nombre de la mascota es obligatorio.
+        </small>
+      </div>
+
+      <!-- Tipo de mascota -->
+      <div class="campo-grupo">
+        <label for="tipoMascota">Tipo de mascota *</label>
+        <select
+          id="tipoMascota"
+          formControlName="tipoMascota"
+          [class.input-error]="campoEsInvalido('tipoMascota')">
+          <option value="" disabled selected>Seleccione un tipo...</option>
+          <option *ngFor="let tipo of tiposMascota" [value]="tipo">{{ tipo }}</option>
+        </select>
+
+        <small class="mensaje-error" *ngIf="campoEsInvalido('tipoMascota')">
+          Debe seleccionar un tipo de mascota.
+        </small>
+      </div>
+
+      <!-- Edad -->
+      <div class="campo-grupo">
+        <label for="edad">Edad (años) *</label>
+        <input
+          id="edad"
+          type="number"
+          formControlName="edad"
+          placeholder="Ej. 3"
+          [class.input-error]="campoEsInvalido('edad')">
+
+        <div *ngIf="campoEsInvalido('edad')">
+          <small class="mensaje-error" *ngIf="mascotaForm.get('edad')?.errors?.['required']">
+            La edad es obligatoria.
+          </small>
+          <small class="mensaje-error" *ngIf="mascotaForm.get('edad')?.errors?.['min']">
+            La edad debe ser mayor o igual a 1 año.
+          </small>
+        </div>
+      </div>
+
+      <!-- Nombre del propietario -->
+      <div class="campo-grupo">
+        <label for="nombrePropietario">Nombre del propietario *</label>
+        <input
+          id="nombrePropietario"
+          type="text"
+          formControlName="nombrePropietario"
+          placeholder="Ej. Carlos Mendoza"
+          [class.input-error]="campoEsInvalido('nombrePropietario')">
+
+        <div *ngIf="campoEsInvalido('nombrePropietario')">
+          <small class="mensaje-error" *ngIf="mascotaForm.get('nombrePropietario')?.errors?.['required']">
+            El nombre del propietario es obligatorio.
+          </small>
+          <small class="mensaje-error" *ngIf="mascotaForm.get('nombrePropietario')?.errors?.['minlength']">
+            Debe tener un mínimo de 5 caracteres.
+          </small>
+        </div>
+      </div>
+
+      <!-- Botón Registrar (bloqueado si el formulario es inválido) -->
+      <button
+        type="submit"
+        class="btn-registrar"
+        [disabled]="mascotaForm.invalid">
+        Registrar
+      </button>
+
+    </form>
+
+    <!-- Listado individual de cada mascota agregada -->
+    <div class="lista-mascotas" *ngIf="mascotasRegistradas.length > 0">
+      <div class="lista-encabezado">
+        <h3>Mascotas agregadas ({{ mascotasRegistradas.length }})</h3>
+        <button type="button" class="btn-consola" (click)="mostrarCadaMascotaEnConsola()">
+          Ver en consola
+        </button>
+      </div>
+
+      <div class="ficha-mascota" *ngFor="let mascota of mascotasRegistradas; let i = index">
+        <p class="ficha-titulo">
+          <strong>#{{ i + 1 }} — {{ mascota.nombreMascota }}</strong>
+          <span class="badge-tipo">{{ mascota.tipoMascota }}</span>
+        </p>
+        <p><strong>Edad:</strong> {{ mascota.edad }} {{ mascota.edad === 1 ? 'año' : 'años' }}</p>
+        <p><strong>Propietario:</strong> {{ mascota.nombrePropietario }}</p>
+      </div>
+    </div>
+  </div>
+</div>
